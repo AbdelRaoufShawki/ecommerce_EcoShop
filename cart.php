@@ -3,6 +3,14 @@
 include('layout/navbar.php');
 require_once('Admin/config/connect.php');
 
+$cart = [];
+
+if(isset($_COOKIE['cart'])){
+
+    $cart = json_decode($_COOKIE['cart'], true);
+
+}
+
 $total = 0;
 
 ?>
@@ -33,11 +41,11 @@ $total = 0;
 
         <tbody>
 
-        <?php
+          <?php
 
-        if(isset($_SESSION['cart']) && !empty($_SESSION['cart'])){
+        if(!empty($cart)){
 
-          foreach($_SESSION['cart'] as $key => $id){
+          foreach($cart as $key => $item){
 
             $sql = "SELECT products.*, 
                     vendor.name as vendor_name, 
@@ -47,7 +55,7 @@ $total = 0;
                     ON products.vendor_id = vendor.id 
                 INNER JOIN categories 
                     ON products.category_id = categories.id
-                WHERE products.id = '$id' ";
+                WHERE products.id = '{$item['id']}' ";
 
             $select_products = mysqli_query($connect,$sql);
 
@@ -64,11 +72,7 @@ $total = 0;
             </td>
 
             <td>
-              <input 
-                type="number" 
-                min="1" 
-                value="1"
-              >
+              <input type="number" min="1" value="1">
             </td>
 
             <td>
@@ -85,7 +89,7 @@ $total = 0;
 
           </tr>
 
-        <?php
+          <?php
           }
 
         }else{
@@ -120,10 +124,7 @@ $total = 0;
 
       <div style="margin-top: 1.25rem;">
 
-        <a 
-          href="checkout.php" 
-          class="btn btn-primary btn-block"
-        >
+        <a href="checkout.php" class="btn btn-primary btn-block">
           Checkout
         </a>
 

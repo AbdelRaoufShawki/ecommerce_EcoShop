@@ -1,19 +1,19 @@
 <?php
 
-// var_dump($_GET);
-// exit;
-
-session_start();
+$cart = json_decode($_COOKIE['cart'], true);
 
 $key = $_GET['key'];
 
-// حذف المنتج
-unset($_SESSION['cart'][$key]);
+unset($cart[$key]);
 
-// ترتيب الarray من جديد
-$_SESSION['cart'] = array_values($_SESSION['cart']);
+$cart = array_values($cart);
 
-header("Location:../cart.php");
+setcookie(
+    'cart',
+    json_encode($cart),
+    time() + 86400,
+    '/'
+);
+
+header("Location: ../cart.php");
 exit();
-
-?>

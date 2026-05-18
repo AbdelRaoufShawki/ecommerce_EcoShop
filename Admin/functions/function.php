@@ -1,6 +1,6 @@
 <?php
 
-include('config/connect.php');
+require_once('config/connect.php');
 
 // دي داله عشان اجمع عدد العناصر الي داخل كل جدول منهم
 function getcount($item,$table) {
@@ -15,6 +15,11 @@ if($res) {
          return $blog[0];
 }
 }
+
+
+
+
+
 
 
 
@@ -35,6 +40,9 @@ if(mysqli_num_rows($res) > 0) {
 }
 
 
+
+
+
 function getcategory($select,$table,$limit=3) {
 
     global $connect;
@@ -50,3 +58,5 @@ if(mysqli_num_rows($res) > 0) {
 }
 
 }
+
+

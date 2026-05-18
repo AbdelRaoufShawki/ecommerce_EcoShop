@@ -1,9 +1,16 @@
 <?php
 
-session_start();
 require_once('Admin/config/connect.php');
 
 $total = 0;
+
+$cart = [];
+
+if(isset($_COOKIE['cart'])){
+
+    $cart = json_decode($_COOKIE['cart'], true);
+
+}
 
 ?>
 
@@ -21,101 +28,140 @@ $total = 0;
 
 <body class="bg-light">
 
-    <div class="container py-5">
+<div class="container py-5">
 
-        <h2 class="text-center mb-4">🛒 Checkout</h2>
+    <h2 class="text-center mb-4">
+        🛒 Checkout
+    </h2>
 
-        <div class="row">
+    <div class="row">
 
-            <!-- Products -->
-            <div class="col-md-8">
+        <!-- Products -->
+        <div class="col-md-8">
 
-                <div class="card shadow-sm">
+            <div class="card shadow-sm">
 
-                    <div class="card-body">
+                <div class="card-body">
 
-                        <h5 class="mb-3">Your Products</h5>
+                    <h5 class="mb-3">
+                        Your Products
+                    </h5>
 
-                        <?php
+                    <?php
 
-                        if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])) {
+                    if(!empty($cart)){
 
-                            foreach ($_SESSION['cart'] as $id) {
+                        foreach($cart as $item){
 
+                            $subtotal = $item['price'] * $item['qty'];
 
- $sql = "SELECT products.*, vendor.name as vendor_name, categories.name as category_name
-    FROM products
-    INNER JOIN vendor ON products.vendor_id = vendor.id 
-    INNER JOIN categories ON products.category_id = categories.id 
-    WHERE products.id = '$id'";
+                            $total += $subtotal;
 
-                                $result = mysqli_query($connect, $sql);
-                                $product = mysqli_fetch_assoc($result);
+                    ?>
 
-                                $total += $product['price'];
+                    <div class="d-flex justify-content-between border-bottom py-2">
 
-                        ?>
+                        <div>
 
-                                <div class="d-flex justify-content-between border-bottom py-2">
+                            <strong>
+                                <?= $item['name'] ?>
+                            </strong>
 
-                                    <div>
-                                        <strong><?= $product['name'] ?></strong>
-                                    </div>
+                            <br>
 
-                                    <div class="text-success fw-bold">
-                                        <?= $product['price'] ?> EGP
-                                    </div>
-                                </div>
+                            <small>
+                                Qty : <?= $item['qty'] ?>
+                            </small>
 
-                        <?php
-                            }
-                        } else {
+                        </div>
 
-                            echo "<p class='text-center text-muted'>Cart is empty</p>";
-                        }
+                        <div class="text-success fw-bold">
 
-                        ?>
+                            <?= $subtotal ?> EGP
+
+                        </div>
 
                     </div>
+
+                    <?php
+                        }
+
+                    }else{
+
+                        echo "
+                        <p class='text-center text-muted'>
+                            Cart is empty
+                        </p>
+                        ";
+
+                    }
+
+                    ?>
+
                 </div>
 
             </div>
 
-            <!-- Summary -->
-            <div class="col-md-4">
+        </div>
 
-                <div class="card shadow-sm">
+        <!-- Summary -->
+        <div class="col-md-4">
 
-                    <div class="card-body">
+            <div class="card shadow-sm">
 
-                        <h5 class="mb-3">Order Summary</h5>
+                <div class="card-body">
 
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal</span>
-                            <span><?= $total ?> EGP</span>
-                        </div>
+                    <h5 class="mb-3">
+                        Order Summary
+                    </h5>
 
-                        <div class="d-flex justify-content-between mb-3">
-                            <span>Shipping</span>
-                            <span class="text-success">Free</span>
-                        </div>
+                    <div class="d-flex justify-content-between mb-2">
 
-                        <hr>
+                        <span>
+                            Subtotal
+                        </span>
 
-                        <div class="d-flex justify-content-between fw-bold fs-5">
-                            <span>Total</span>
-                            <span><?= $total ?> EGP</span>
-                        </div>
-
-                        <form action="model/orders/new_orders.php" method="POST" class="mt-3">
-                                    <input type="hidden" name="vendor_id" value="<?php echo $product['vendor_id'];?>">
-                            <button class="btn btn-dark w-100">
-                                Confirm Order
-                            </button>
-
-                        </form>
+                        <span>
+                            <?= $total ?> EGP
+                        </span>
 
                     </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>
+                            Shipping
+                        </span>
+
+                        <span class="text-success">
+                            Free
+                        </span>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+
+                        <span>
+                            Total
+                        </span>
+
+                        <span>
+                            <?= $total ?> EGP
+                        </span>
+
+                    </div>
+
+                    <form action="model/orders/new_orders.php" method="POST" class="mt-3">
+
+                        <button class="btn btn-dark w-100">
+
+                            Confirm Order
+
+                        </button>
+
+                    </form>
 
                 </div>
 
@@ -124,6 +170,8 @@ $total = 0;
         </div>
 
     </div>
+
+</div>
 
 </body>
 
